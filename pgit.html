@@ -1,0 +1,640 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Supervisório Industrial</title>
+
+<style>
+:root {
+    --bg: #111827;
+    --panel: #1f2937;
+    --panel2: #273449;
+    --border: #374151;
+    --text: #f3f4f6;
+    --muted: #9ca3af;
+    --green: #16a34a;
+    --red: #dc2626;
+    --blue: #2563eb;
+    --gray: #64748b;
+    --cyan: #06b6d4;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    padding: 22px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Arial, sans-serif;
+}
+
+.container {
+    max-width: 1450px;
+    margin: auto;
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 22px;
+}
+
+h1 {
+    font-size: 23px;
+    margin: 0;
+}
+
+.subtitle {
+    color: var(--muted);
+    font-size: 12px;
+    margin-top: 5px;
+}
+
+.connection {
+    padding: 10px 15px;
+    border-radius: 8px;
+    background: var(--panel);
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.connected { color: #4ade80; }
+.disconnected { color: #f87171; }
+
+.grid-main {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    gap: 18px;
+}
+
+.panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px;
+    margin-bottom: 18px;
+}
+
+.panel h2 {
+    font-size: 14px;
+    margin: 0 0 18px;
+    letter-spacing: .6px;
+}
+
+.process {
+    min-height: 340px;
+    background: #f1f5f9;
+    border-radius: 9px;
+    padding: 25px;
+    color: #111827;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-around;
+}
+
+.process-row {
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    gap: 12px;
+}
+
+.machine {
+    background: #475569;
+    color: white;
+    padding: 17px 10px;
+    border-radius: 7px;
+    text-align: center;
+    min-width: 105px;
+    flex: 1;
+    font-size: 12px;
+    font-weight: bold;
+    border-bottom: 5px solid #334155;
+}
+
+.machine.active {
+    border-bottom-color: var(--cyan);
+    background: #155e75;
+}
+
+.machine small {
+    display: block;
+    font-size: 10px;
+    margin-top: 8px;
+    color: #cbd5e1;
+}
+
+.arrow {
+    color: #475569;
+    font-size: 25px;
+    font-weight: bold;
+}
+
+.sensors {
+    display: flex;
+    justify-content: space-around;
+    gap: 8px;
+}
+
+.sensor {
+    font-size: 10px;
+    color: #334155;
+    text-align: center;
+}
+
+.sensor i {
+    display: block;
+    margin: 0 auto 5px;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: #94a3b8;
+}
+
+.sensor.active i {
+    background: #06b6d4;
+    box-shadow: 0 0 8px #06b6d4;
+}
+
+.status-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+}
+
+.status-card {
+    background: var(--panel2);
+    padding: 13px;
+    border-radius: 8px;
+}
+
+.status-card span {
+    display: block;
+    color: var(--muted);
+    font-size: 11px;
+    margin-bottom: 7px;
+}
+
+.status-card strong {
+    font-size: 14px;
+}
+
+.counter {
+    font-size: 25px !important;
+    color: #4ade80;
+    font-variant-numeric: tabular-nums;
+}
+
+.commands {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+}
+
+button {
+    border: none;
+    border-radius: 8px;
+    padding: 15px 8px;
+    color: white;
+    font-weight: bold;
+    font-size: 12px;
+    cursor: pointer;
+    transition: .2s;
+}
+
+button:hover { filter: brightness(1.2); }
+button:disabled { opacity: .45; cursor: not-allowed; }
+
+.btn-start { background: var(--green); }
+.btn-stop { background: var(--red); }
+.btn-reset { background: var(--blue); }
+.btn-emergency { background: #991b1b; }
+.btn-emergency.active { background: #ef4444; }
+
+.io-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px;
+}
+
+.io-group {
+    background: var(--panel2);
+    border-radius: 9px;
+    padding: 14px;
+}
+
+.io-group h3 {
+    margin: 0 0 12px;
+    font-size: 13px;
+}
+
+.io-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 11px;
+}
+
+.io-item:last-child { border-bottom: none; }
+
+.io-value {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: bold;
+    color: var(--muted);
+}
+
+.led {
+    width: 9px;
+    height: 9px;
+    background: var(--gray);
+    border-radius: 50%;
+}
+
+.led.on {
+    background: #22c55e;
+    box-shadow: 0 0 7px #22c55e;
+}
+
+.footer {
+    color: var(--muted);
+    text-align: center;
+    font-size: 11px;
+    padding: 10px;
+}
+
+@media(max-width: 850px) {
+    .grid-main { grid-template-columns: 1fr; }
+}
+
+@media(max-width: 520px) {
+    body { padding: 12px; }
+    .io-grid { grid-template-columns: 1fr; }
+    h1 { font-size: 19px; }
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<header>
+    <div>
+        <h1>SUPERVISÓRIO INDUSTRIAL</h1>
+        <div class="subtitle">Sistema de controle e monitoramento de processos</div>
+    </div>
+    <div class="connection disconnected" id="connection">
+        ● SEM COMUNICAÇÃO
+    </div>
+</header>
+
+<div class="grid-main">
+
+    <section>
+        <div class="panel">
+            <h2>01 — PROCESSO INDUSTRIAL</h2>
+
+            <div class="process">
+
+                <div class="process-row">
+                    <div class="machine" id="mEst1">
+                        ESTEIRA 1
+                        <small>ACIONAMENTO</small>
+                    </div>
+                    <div class="arrow">→</div>
+                    <div class="machine" id="mManH">
+                        MANIPULADOR H
+                        <small>MOVIMENTO HORIZONTAL</small>
+                    </div>
+                </div>
+
+                <div class="sensors">
+                    <div class="sensor" id="sEst1"><i></i>SENSOR EST. 1</div>
+                    <div class="sensor" id="sManH"><i></i>SENSOR MAN. H</div>
+                    <div class="sensor" id="sManV"><i></i>SENSOR MAN. V</div>
+                </div>
+
+                <div class="process-row">
+                    <div class="machine" id="mManV">
+                        MANIPULADOR V
+                        <small>MOVIMENTO VERTICAL</small>
+                    </div>
+                    <div class="machine" id="mVent">
+                        VENTOSA
+                        <small>ACIONAMENTO</small>
+                    </div>
+                </div>
+
+                <div class="sensors">
+                    <div class="sensor" id="sEst2"><i></i>SENSOR EST. 2</div>
+                    <div class="sensor" id="sVent"><i></i>SENSOR VENTOSA</div>
+                </div>
+
+                <div class="machine" id="mEst2">
+                    ESTEIRA 2
+                    <small>ACIONAMENTO</small>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="panel">
+            <h2>02 — MONITORAMENTO DE ENTRADAS E SAÍDAS</h2>
+
+            <div class="io-grid">
+                <div class="io-group">
+                    <h3>ENTRADAS / COILS (FC01)</h3>
+                    <div id="inputs"></div>
+                </div>
+
+                <div class="io-group">
+                    <h3>SAÍDAS / DISCRETE INPUTS (FC02)</h3>
+                    <div id="outputs"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <div class="panel">
+            <h2>03 — ESTADO DO SISTEMA</h2>
+
+            <div class="status-grid">
+                <div class="status-card">
+                    <span>SISTEMA</span>
+                    <strong id="system">DESCONHECIDO</strong>
+                </div>
+
+                <div class="status-card">
+                    <span>MODO DE OPERAÇÃO</span>
+                    <strong id="mode">DESCONHECIDO</strong>
+                </div>
+
+                <div class="status-card">
+                    <span>EMERGÊNCIA</span>
+                    <strong id="emergency">DESCONHECIDO</strong>
+                </div>
+
+                <div class="status-card">
+                    <span>PEÇAS PROCESSADAS</span>
+                    <strong class="counter" id="counter">000</strong>
+                </div>
+            </div>
+        </div>
+
+        <div class="panel">
+            <h2>04 — COMANDOS</h2>
+
+            <div class="commands">
+                <button class="btn-start" onclick="sendCommand('start')">
+                    ▶ LIGAR
+                </button>
+
+                <button class="btn-stop" onclick="sendCommand('stop')">
+                    ■ DESLIGAR
+                </button>
+
+                <button class="btn-reset" onclick="sendCommand('reset')">
+                    ↻ RESET
+                </button>
+
+                <button class="btn-emergency" id="emergencyButton"
+                        onclick="sendCommand('emergency_on')">
+                    ! EMERGÊNCIA
+                </button>
+            </div>
+
+            <p style="color:var(--muted);font-size:11px;margin-bottom:0">
+                O comando de emergência é mantido até o rearme
+                permitido pela lógica de segurança do CLP.
+            </p>
+        </div>
+    </section>
+</div>
+
+<div class="footer">
+    Supervisório Industrial | Comunicação via Node-RED / CODESYS
+</div>
+</div>
+
+<script>
+// ==========================================
+// CONFIGURAÇÃO DA COMUNICAÇÃO
+// ==========================================
+
+// Substitua pelo endereço HTTPS do seu Node-RED.
+const API_BASE = "https://SEU-ENDERECO-NODERED";
+
+const POLLING_INTERVAL = 500;
+
+// ==========================================
+// MAPEAMENTO DAS VARIÁVEIS
+// ==========================================
+
+const inputNames = {
+    iSensor_est_1: "Sensor Esteira 1",
+    iSensor_est_2: "Sensor Esteira 2",
+    iSensor_man_h: "Sensor Manipulador H",
+    iSensor_man_v: "Sensor Manipulador V",
+    iSensor_vent: "Sensor Ventosa",
+    iBtn_start: "Botão Start",
+    iBtn_reset: "Botão Reset",
+    iBtn_stop: "Botão Stop",
+    iBtn_em: "Botão Emergência",
+    iKey_auto: "Chave Automático"
+};
+
+const outputNames = {
+    qEst_1: "Esteira 1",
+    qEst_2: "Esteira 2",
+    qMan_h: "Manipulador H",
+    qMan_v: "Manipulador V",
+    qVent: "Ventosa",
+    qStart_led: "LED Start",
+    qReset_led: "LED Reset",
+    qStop_led: "LED Stop"
+};
+
+// ==========================================
+// CRIAÇÃO DOS INDICADORES DE I/O
+// ==========================================
+
+function createIO(containerId, variables, prefix) {
+    const container = document.getElementById(containerId);
+
+    Object.entries(variables).forEach(([key, label]) => {
+        const item = document.createElement("div");
+        item.className = "io-item";
+        item.innerHTML = `
+            <span>${label}</span>
+            <span class="io-value">
+                <i class="led" id="${prefix}_${key}"></i>
+                <span id="${prefix}_text_${key}">INATIVO</span>
+            </span>
+        `;
+        container.appendChild(item);
+    });
+}
+
+createIO("inputs", inputNames, "in");
+createIO("outputs", outputNames, "out");
+
+// ==========================================
+// ATUALIZAÇÃO DOS INDICADORES
+// ==========================================
+
+function updateIO(prefix, variables, values) {
+    Object.keys(variables).forEach(key => {
+        const active = Boolean(values?.[key]);
+
+        const led = document.getElementById(`${prefix}_${key}`);
+        const text = document.getElementById(`${prefix}_text_${key}`);
+
+        if (!led || !text) return;
+
+        led.classList.toggle("on", active);
+        text.textContent = active ? "ATIVO" : "INATIVO";
+        text.style.color = active ? "#4ade80" : "#9ca3af";
+    });
+}
+
+function setActive(id, active) {
+    const element = document.getElementById(id);
+    if (element) element.classList.toggle("active", Boolean(active));
+}
+
+// ==========================================
+// ATUALIZAÇÃO DA INTERFACE
+// ==========================================
+
+function updateDashboard(data) {
+    updateIO("in", inputNames, data.inputs);
+    updateIO("out", outputNames, data.outputs);
+
+    const states = data.states || {};
+
+    document.getElementById("system").textContent =
+        states.system_on ? "LIGADO" : "DESLIGADO";
+
+    document.getElementById("mode").textContent =
+        states.automatic ? "AUTOMÁTICO" : "MANUAL";
+
+    document.getElementById("emergency").textContent =
+        states.emergency ? "ACIONADA" : "NORMAL";
+
+    document.getElementById("emergency").style.color =
+        states.emergency ? "#f87171" : "#4ade80";
+
+    document.getElementById("counter").textContent =
+        String(data.counter ?? 0).padStart(3, "0");
+
+    document.getElementById("emergencyButton")
+        .classList.toggle("active", Boolean(states.emergency));
+
+    // Representação dos atuadores
+    setActive("mEst1", data.outputs?.qEst_1);
+    setActive("mEst2", data.outputs?.qEst_2);
+    setActive("mManH", data.outputs?.qMan_h);
+    setActive("mManV", data.outputs?.qMan_v);
+    setActive("mVent", data.outputs?.qVent);
+
+    // Sensores
+    setActive("sEst1", data.inputs?.iSensor_est_1);
+    setActive("sEst2", data.inputs?.iSensor_est_2);
+    setActive("sManH", data.inputs?.iSensor_man_h);
+    setActive("sManV", data.inputs?.iSensor_man_v);
+    setActive("sVent", data.inputs?.iSensor_vent);
+}
+
+// ==========================================
+// STATUS DA COMUNICAÇÃO
+// ==========================================
+
+function setConnection(connected) {
+    const element = document.getElementById("connection");
+
+    element.textContent = connected
+        ? "● CONECTADO AO CODESYS"
+        : "● SEM COMUNICAÇÃO";
+
+    element.className = "connection " +
+        (connected ? "connected" : "disconnected");
+}
+
+// ==========================================
+// LEITURA DO NODE-RED
+// ==========================================
+
+async function readStatus() {
+    try {
+        const response = await fetch(`${API_BASE}/api/status`, {
+            method: "GET",
+            cache: "no-store"
+        });
+
+        if (!response.ok) throw new Error("Erro HTTP");
+
+        const data = await response.json();
+
+        if (data.connected !== true) {
+            throw new Error("CODESYS desconectado");
+        }
+
+        updateDashboard(data);
+        setConnection(true);
+
+    } catch (error) {
+        setConnection(false);
+        console.error("Falha na leitura:", error);
+    }
+}
+
+// ==========================================
+// ENVIO DE COMANDOS
+// ==========================================
+
+async function sendCommand(command) {
+    try {
+        const response = await fetch(`${API_BASE}/api/command`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ command })
+        });
+
+        if (!response.ok) throw new Error("Erro ao enviar comando");
+
+        const result = await response.json();
+
+        console.log("Resposta do comando:", result);
+
+        // Atualiza o estado após o comando
+        await readStatus();
+
+    } catch (error) {
+        console.error("Falha no comando:", error);
+        alert("Não foi possível enviar o comando.");
+    }
+}
+
+// ==========================================
+// INICIALIZAÇÃO
+// ==========================================
+
+readStatus();
+setInterval(readStatus, POLLING_INTERVAL);
+
+</script>
+</body>
+</html>
